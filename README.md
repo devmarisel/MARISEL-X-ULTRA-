@@ -1,278 +1,244 @@
-# 🤖 MARISEL X ULTRA - Cloudflare Workers Bot
+# MARISEL X ULTRA - Pterodactyl Bot 🤖
 
-A serverless WhatsApp bot powered by Baileys and deployed on Cloudflare Workers with KV storage.
+A professional WhatsApp bot using Baileys, optimized for Pterodactyl Panel deployment.
 
 ## ✨ Features
 
-- ⚡ Serverless deployment (zero server costs)
-- 🌍 Instant global distribution via Cloudflare network
-- 📱 WhatsApp pairing code authentication
-- 💾 KV storage for data persistence
+- 🤖 Full WhatsApp automation with Baileys
 - 🎮 Command-based message handling
-- 📊 Message history logging
-- 🏥 Health checks and status monitoring
-- 📈 Message counting and analytics
+- 📊 Message logging and analytics
+- 🔐 Secure session storage
+- 🐳 Docker ready for Pterodactyl
+- ⚡ Auto-reconnect on disconnect
+- 💾 Persistent storage between restarts
+- 🎯 Group & private chat support
 
 ## 📋 Prerequisites
 
-- Node.js (v16+)
-- npm
-- Cloudflare account (free tier works)
-- Wrangler CLI
+- **Pterodactyl Panel** with Docker support
+- **Node.js 18+** (handled by Docker)
+- **1GB+ RAM** recommended
+- **Stable internet connection**
 
-## 🚀 Quick Setup (5 minutes)
+## 🚀 Pterodactyl Installation
 
-### 1. Install Wrangler
+### Step 1: Create Server
 
-```bash
-npm install -g wrangler
+1. Go to **Pterodactyl Panel**
+2. Click **Create New Server**
+3. Select **Node.js** as the egg/image
+4. Choose your resource allocation (1GB RAM minimum)
+5. Click **Create Server**
+
+### Step 2: Upload Files
+
+1. Click **File Manager**
+2. Upload these files:
+   - `package.json`
+   - `src/` folder (all files)
+   - `.env.example` → rename to `.env`
+   - `Dockerfile`
+   - `docker-compose.yml` (optional)
+
+### Step 3: Configure Environment
+
+1. Click **Settings** → **Startup**
+2. Add startup command:
+   ```bash
+   npm install && npm start
+   ```
+
+3. Set environment variables in **Startup** section:
+   - `BOT_PREFIX` = `!`
+   - `BOT_NAME` = `MARISEL X ULTRA`
+   - `LOG_LEVEL` = `info`
+
+### Step 4: Start Server
+
+1. Go to **Console**
+2. Click **Start**
+3. Wait for startup message:
+   ```
+   ✅ Bot is ready! Waiting for messages...
+   ```
+
+## 📱 WhatsApp Pairing
+
+### Via Console
+
+1. Server starts → Look for **QR Code** in console
+2. Open **WhatsApp** on your phone
+3. Go to **Settings** → **Linked Devices**
+4. Tap **Link a Device**
+5. Scan the QR code
+
+### Pairing Code Method
+
+If QR doesn't show, get pairing code from console:
+```
+📱 Pairing Code: 123-456-789
 ```
 
-### 2. Clone & Install
-
-```bash
-git clone https://github.com/devmarisel/MARISEL-X-ULTRA-.git
-cd MARISEL-X-ULTRA-
-npm install
-```
-
-### 3. Login to Cloudflare
-
-```bash
-wrangler login
-```
-
-### 4. Create KV Namespaces
-
-```bash
-wrangler kv:namespace create BOT_KV
-wrangler kv:namespace create BOT_KV --preview
-```
-
-Copy the namespace IDs returned.
-
-### 5. Configure wrangler.toml
-
-```bash
-wrangler whoami  # Get Account ID
-```
-
-Edit `wrangler.toml` with your credentials:
-
-```toml
-account_id = "YOUR_ACCOUNT_ID"
-
-[[kv_namespaces]]
-binding = "BOT_KV"
-id = "YOUR_KV_ID"
-preview_id = "YOUR_PREVIEW_KV_ID"
-```
-
-### 6. Deploy
-
-```bash
-npm run deploy
-```
-
-✅ Your worker URL: `https://marisel-x-ultra.devmarisel.workers.dev`
-
-## 📱 Connect to WhatsApp
-
-### Get Pairing Code
-
-```bash
-curl -X POST https://marisel-x-ultra.devmarisel.workers.dev/pair \
-  -H "Content-Type: application/json" \
-  -d '{"phone": "YOUR_PHONE_NUMBER"}'
-```
-
-### In WhatsApp
-
-1. Open WhatsApp on your phone
-2. Settings → Linked Devices
-3. Link a Device
-4. Enter the 6-digit code
-
-### Test Bot
-
-```bash
-curl -X POST https://marisel-x-ultra.devmarisel.workers.dev/webhook \
-  -H "Content-Type: application/json" \
-  -d '{
-    "message": "!ping",
-    "from": "1234567890@s.whatsapp.net"
-  }'
-```
-
-Expected response: `🏓 Pong!`
+Enter this in WhatsApp's "Link a Device" screen.
 
 ## 🎮 Available Commands
 
-| Command | Response |
-|---------|----------|
-| `!ping` | 🏓 Pong! |
-| `!help` | Show all commands |
-| `!status` | Check bot status |
-| `!time` | Get current time |
-| `!echo <text>` | Repeat your text |
-| `!about` | Bot information |
+| Command | Response | Example |
+|---------|----------|----------|
+| `!ping` | Responds with pong | `!ping` |
+| `!help` | Shows all commands | `!help` |
+| `!status` | Bot status | `!status` |
+| `!time` | Current time | `!time` |
+| `!echo <text>` | Repeats text | `!echo Hello World` |
+| `!about` | Bot info | `!about` |
+| `!uptime` | Bot uptime | `!uptime` |
 
-## 🔌 API Endpoints
-
-### Health Check
-
-```bash
-GET /health
-```
-
-Response:
-```json
-{
-  "status": "ok",
-  "service": "MARISEL X ULTRA - Cloudflare Workers",
-  "version": "1.0.0"
-}
-```
-
-### Get Pairing Code
-
-```bash
-POST /pair
-Content-Type: application/json
-
-{"phone": "1234567890"}
-```
-
-### Send Message
-
-```bash
-POST /webhook
-Content-Type: application/json
-
-{
-  "message": "!ping",
-  "from": "1234567890@s.whatsapp.net",
-  "chatId": "1234567890@s.whatsapp.net"
-}
-```
-
-### Get QR Status
-
-```bash
-GET /qr
-```
-
-### Get Bot Status
-
-```bash
-GET /status
-```
-
-## 🏗️ Project Structure
+## 📂 Project Structure
 
 ```
-.
+MARI SEL-X-ULTRA-/
 ├── src/
-│   ├── index.js              # Main router
-│   └── handlers/
-│       ├── health.js         # Health check
-│       ├── qr.js             # QR code handling
-│       ├── pair.js           # Pairing codes
-│       └── messages.js       # Message processing
-├── wrangler.toml             # Cloudflare config
+│   ├── index.js              # Main entry point
+│   ├── bot.js                # Baileys bot setup
+│   ├── handlers.js           # Message handlers
+│   ├── commands.js           # Command processor
+│   └── logger.js             # Logging setup
+├── data/                     # Session storage (auto-created)
+├── Dockerfile                # Docker config
+├── docker-compose.yml        # Docker compose
 ├── package.json              # Dependencies
+├── .env.example              # Environment template
 ├── README.md                 # This file
-└── .env.example              # Environment template
+└── LICENSE                   # MIT License
 ```
 
-## 💻 Local Development
+## ⚙️ Environment Variables
+
+Create `.env` file:
 
 ```bash
-npm run dev
+# Bot Configuration
+BOT_NAME=MARISEL X ULTRA
+BOT_PREFIX=!
+LOG_LEVEL=info
+
+# Port (for health checks)
+PORT=3000
+
+# Session Storage
+SESSION_DIR=/home/container/data
+
+# Feature Flags
+AUTO_RECONNECT=true
+READ_MESSAGES=true
+ANTI_SPAM=false
 ```
 
-Visit `http://localhost:8787/health`
-
-## 📊 Monitoring
-
-### Check Deployments
-
-```bash
-wrangler deployments list
-```
-
-### View Analytics
-
-https://dash.cloudflare.com → Workers → marisel-x-ultra → Analytics
-
-### Check KV Storage
-
-```bash
-wrangler kv:key list --namespace-id YOUR_KV_ID
-```
-
-## ⚙️ Customization
+## 🔧 Customization
 
 ### Add Custom Commands
 
-Edit `src/handlers/messages.js` in the `processCommand()` function:
+Edit `src/commands.js`:
 
 ```javascript
-if (msg === '!mycommand') {
-  return 'My custom response!';
-}
+commands['!mycommand'] = {
+  description: 'My custom command',
+  handler: async (msg, sender) => {
+    return 'My response!';
+  }
+};
 ```
 
 Redeploy:
-```bash
-npm run deploy
+1. Click **Restart** in Pterodactyl
+
+### Modify Message Handlers
+
+Edit `src/handlers.js` to customize:
+- Private message responses
+- Group message handling
+- Media handling
+- Typing indicators
+
+## 📊 Monitoring
+
+### View Logs
+
+1. Go to **Console**
+2. Watch real-time logs
+3. Search for errors: `error`, `ERROR`
+
+### Bot Status
+
+Check in Pterodactyl console:
+```
+✅ Bot connected to WhatsApp
+📊 Messages processed: 123
+⏱️ Uptime: 2h 34m 12s
 ```
 
-## 💰 Pricing
+## 🐛 Troubleshooting
 
-- **Cloudflare Workers**: Free tier (100k requests/day)
-- **KV Storage**: Free tier (1GB read/write)
-- **Total Cost**: $0/month
+### Bot won't start
+
+```bash
+# Check logs in console
+# Look for startup errors
+# Restart: Click Restart button
+```
+
+### QR code not showing
+
+1. Check console for "Generating QR..."
+2. Wait 5-10 seconds
+3. If still no QR, restart bot
+
+### Bot disconnects
+
+1. Check internet connection
+2. Restart from Pterodactyl panel
+3. Ensure `AUTO_RECONNECT=true` in `.env`
+
+### Messages not responding
+
+1. Verify WhatsApp is paired (check console)
+2. Check command syntax: `!command`
+3. View logs for errors
+
+## 💾 Backup Session
+
+Before deleting server:
+
+1. Go to **File Manager**
+2. Download `data/` folder
+3. Keep it safe for restore
 
 ## 🔐 Security Tips
 
-- Use HTTPS only
-- Add webhook secret validation
-- Rotate pairing codes regularly
-- Monitor KV usage
-- Set rate limits
+- ⚠️ Never share QR code screenshot
+- 🔒 Keep session data private
+- 🚫 Don't expose `.env` file
+- 🛡️ Use strong bot prefix
+- 📱 Only link one WhatsApp account
 
-## 🛠️ Troubleshooting
+## 📦 Updates
 
-### Error: "Unauthorized"
+To update bot:
 
-```bash
-wrangler login
-```
+1. Backup `data/` folder
+2. Replace code files
+3. Click **Restart**
+4. Check console for success
 
-### Error: "KV Namespace not found"
+## 🆘 Support
 
-```bash
-wrangler kv:namespace list
-```
-
-Update KV IDs in `wrangler.toml`
-
-### Worker not updating
-
-```bash
-wrangler publish --compatibility-date 2024-01-01
-```
-
-## 📚 Resources
-
-- [Cloudflare Workers Docs](https://developers.cloudflare.com/workers/)
-- [Baileys GitHub](https://github.com/WhiskeySockets/Baileys)
-- [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/)
+- **GitHub**: https://github.com/devmarisel/MARISEL-X-ULTRA-
+- **Baileys**: https://github.com/WhiskeySockets/Baileys
+- **Pterodactyl**: https://pterodactyl.io
 
 ## 📄 License
 
-MIT License - Feel free to use and modify!
+MIT License - Free to use and modify
 
 ---
 

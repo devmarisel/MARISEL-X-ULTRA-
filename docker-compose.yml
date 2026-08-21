@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  bot:
+    build: .
+    container_name: marisel-x-ultra-bot
+    environment:
+      - NODE_ENV=production
+      - BOT_NAME=MARISEL X ULTRA
+      - BOT_PREFIX=!
+      - LOG_LEVEL=info
+      - PORT=3000
+      - SESSION_DIR=/home/container/data
+      - AUTO_RECONNECT=true
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/home/container/data
+    restart: unless-stopped
+    networks:
+      - bot-network
+
+networks:
+  bot-network:
+    driver: bridge

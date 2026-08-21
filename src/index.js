@@ -1,45 +1,75 @@
-import { Router } from 'itty-router';
-import { handleQR } from './handlers/qr';
-import { handlePair } from './handlers/pair';
-import { handleMessages } from './handlers/messages';
-import { handleHealth } from './handlers/health';
+import 'dotenv/config';
+import express from 'express';
+import { createBaileyBot } from './bot.js';
+import { getStats } from './handlers.js';
+import { logger } from './logger.js';
 
-const router = Router();
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+let bot = null;
 
 // Health check endpoint
-router.get('/health', handleHealth);
-
-// QR Code endpoint - for scanning
-router.get('/qr', handleQR);
-
-// Pairing code endpoint
-router.post('/pair', handlePair);
-
-// Webhook for incoming messages
-router.post('/webhook', handleMessages);
-
-// Get bot status
-router.get('/status', async (request, env) => {
-  const botStatus = await env.BOT_KV.get('bot_status');
-  return new Response(
-    JSON.stringify({
-      status: botStatus ? 'connected' : 'disconnected',
+app.get('/health', (req, res) => {
+  if (bot) {
+    res.json({
+      status: 'ok',
+      message: 'Bot is running',
       timestamp: new Date().toISOString(),
-    }),
-    { headers: { 'Content-Type': 'application/json' } }
-  );
+      stats: getStats(),
+    });
+  } else {
+    res.status(503).json({
+      status: 'initializing',
+      message: 'Bot is starting up',
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
-// 404 handler
-router.all('*', () => {
-  return new Response(
-    JSON.stringify({ error: 'Not Found', message: 'Endpoint does not exist' }),
-    { status: 404, headers: { 'Content-Type': 'application/json' } }
-  );
+// Stats endpoint
+app.get('/stats', (req, res) => {
+  if (!bot) {
+    return res.status(503).json({ error: 'Bot not ready' });
+  }
+  res.json({
+    ...getStats(),
+    botName: process.env.BOT_NAME,
+    prefix: process.env.BOT_PREFIX,
+  });
 });
 
-export default {
-  async fetch(request, env, ctx) {
-    return router.handle(request, env, ctx);
-  },
-};
+// Start server
+app.listen(PORT, () => {
+  logger.info(`🌐 Health check server running on port ${PORT}`);
+});
+
+// Start bot
+async function startBot() {
+  try {
+    logger.info('🤖 Starting MARISEL X ULTRA Bot...');
+    logger.info(`📝 Bot Name: ${process.env.BOT_NAME}`);
+    logger.info(`⌨️  Command Prefix: ${process.env.BOT_PREFIX}`);
+    logger.info(`📂 Session Dir: ${process.env.SESSION_DIR}`);
+
+    bot = await createBaileyBot();
+    logger.info('✅ Bot initialized successfully!');
+  } catch (error) {
+    logger.error({ error }, '❌ Failed to start bot');
+    setTimeout(startBot, 5000); // Retry after 5 seconds
+  }
+}
+
+// Handle graceful shutdown
+process.on('SIGINT', () => {
+  logger.info('🛑 Shutting down bot...');
+  process.exit(0);
+});
+
+process.on('SIGTERM', () => {
+  logger.info('🛑 Received termination signal');
+  process.exit(0);
+});
+
+// Start the bot
+startBot();
