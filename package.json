@@ -1,0 +1,26 @@
+{
+  "name": "marisel-x-ultra-bot",
+  "version": "1.0.0",
+  "description": "Professional WhatsApp Bot on Cloudflare Workers with Baileys",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "build": "npm install"
+  },
+  "keywords": [
+    "whatsapp",
+    "bot",
+    "baileys",
+    "cloudflare-workers",
+    "serverless"
+  ],
+  "dependencies": {
+    "itty-router": "^4.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^3.50.0",
+    "@cloudflare/workers-types": "^4.20250116.0"
+  }
+}
